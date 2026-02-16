@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>발음 연습 테스트</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 15px 15px 0 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .test-section {
+            background: white;
+            padding: 30px;
+            margin-bottom: 2px;
+        }
+
+        .test-section:last-child {
+            border-radius: 0 0 15px 15px;
+        }
+
+        .section-title {
+            color: #667eea;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .sentence-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .sentence-number {
+            color: #667eea;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .sentence-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        .sentence-translation {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            justify-content: center;
+            min-width: 120px;
+        }
+
+        .btn-speak {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-speak:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-speak:active {
+            transform: translateY(0);
+        }
+
+        .btn-record {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-record:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .btn-record.recording {
+            background: #dc2626;
+            animation: pulse 1.5s infinite;
+        }
+
+        .btn-play {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-play:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .btn-play:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .result-box {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .result-title {
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .result-text {
+            font-size: 16px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .comparison {
+            display: grid;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .comparison-item {
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .original {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .recognized {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .info-box {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .info-box p {
+            color: #92400e;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .status-ready {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-recording {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .timer {
+            display: inline-block;
+            font-family: monospace;
+            font-size: 16px;
+            margin-left: 10px;
+            color: #ef4444;
+            font-weight: 700;
+        }
+
+        /* Mobile Optimization */
+        @media (max-width: 600px) {
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                min-width: auto;
+            }
+
+            .sentence-text {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎤 발음 연습 테스트</h1>
+            <p>원어민 발음 품질과 음성 인식 정확도를 테스트합니다</p>
+        </div>
+
+        <!-- Phase 1: 원어민 발음 테스트 -->
+        <div class="test-section">
+            <div class="section-title">
+                📢 PHASE 1: 원어민 발음 품질 테스트
+            </div>
+            
+            <div class="info-box">
+                <p><strong>테스트 방법:</strong> 각 문장의 "🔊 원어민 발음 듣기" 버튼을 눌러서 발음이 자연스러운지 확인해주세요.</p>
+                <p><strong>체크 포인트:</strong> 연음, 강세, 억양, 속도가 미국 원어민처럼 들리는지 확인</p>
+            </div>
+
+            <div id="speakTestSentences"></div>
+        </div>
+
+        <!-- Phase 2: 음성 인식 테스트 -->
+        <div class="test-section">
+            <div class="section-title">
+                🎙️ PHASE 2: 음성 인식 정확도 테스트
+            </div>
+            
+            <div class="info-box">
+                <p><strong>테스트 방법:</strong> "🎤 녹음 시작" 버튼을 누르고 문장을 따라 말한 후, 자동으로 인식된 텍스트를 확인하세요.</p>
+                <p><strong>주의:</strong> 마이크 권한을 허용해야 합니다. Chrome 브라우저 권장.</p>
+            </div>
+
+            <div id="recordTestSentences"></div>
+        </div>
+    </div>
+
+    <script>
+        // Test sentences from the original data
+        const testSentences = [
+            {
+                number: 1,
+                text: "I'll get back to you on that.",
+                translation: "그 건에 대해서는 나중에 다시 연락드릴게요.",
+                difficulty: "쉬움"
+            },
+            {
+                number: 2,
+                text: "I'm gonna check it out.",
+                translation: "확인해 볼게요.",
+                difficulty: "중간 (연음)"
+            },
+            {
+                number: 3,
+                text: "What are you up to these days?",
+                translation: "요즘 뭐하고 지내?",
+                difficulty: "중간"
+            },
+            {
+                number: 4,
+                text: "Let me know if you need anything.",
+                translation: "필요한 거 있으면 알려주세요.",
+                difficulty: "쉬움"
+            },
+            {
+                number: 5,
+                text: "I can't believe it's already Friday.",
+                translation: "벌써 금요일이라니 믿기지 않아.",
+                difficulty: "어려움 (축약)"
+            }
+        ];
+
+        // Speech synthesis setup
+        let usVoice = null;
+        
+        function loadVoices() {
+            const voices = window.speechSynthesis.getVoices();
+            usVoice = voices.find(voice => voice.lang === 'en-US' && voice.name.includes('Google')) ||
+                     voices.find(voice => voice.lang === 'en-US' && voice.name.includes('Microsoft')) ||
+                     voices.find(voice => voice.lang === 'en-US') ||
+                     voices.find(voice => voice.lang.startsWith('en'));
+            
+            console.log('Selected voice:', usVoice ? usVoice.name : 'Default');
+        }
+
+        if (window.speechSynthesis.onvoiceschanged !== undefined) {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+        loadVoices();
+
+        // Speak function
+        function speak(text, button) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                
+                button.disabled = true;
+                button.innerHTML = '🔊 재생중...';
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.9; // Slightly slower for learning
+                
+                if (usVoice) {
+                    utterance.voice = usVoice;
+                }
+                
+                utterance.onend = function() {
+                    button.disabled = false;
+                    button.innerHTML = '🔊 원어민 발음 듣기';
+                };
+
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert('음성 기능을 지원하지 않는 브라우저입니다.');
+            }
+        }
+
+        // Render Phase 1: Speech Test
+        const speakTestContainer = document.getElementById('speakTestSentences');
+        testSentences.forEach((sentence, index) => {
+            const card = document.createElement('div');
+            card.className = 'sentence-card';
+            card.innerHTML = `
+                <div class="sentence-number">문장 ${sentence.number} - 난이도: ${sentence.difficulty}</div>
+                <div class="sentence-text">${sentence.text}</div>
+                <div class="sentence-translation">${sentence.translation}</div>
+                <div class="button-group">
+                    <button class="btn btn-speak" onclick="speak('${sentence.text.replace(/'/g, "\\'")}', this)">
+                        🔊 원어민 발음 듣기
+                    </button>
+                </div>
+            `;
+            speakTestContainer.appendChild(card);
+        });
+
+        // Speech Recognition setup
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        
+        if (!SpeechRecognition) {
+            document.getElementById('recordTestSentences').innerHTML = `
+                <div class="error">
+                    ⚠️ 이 브라우저는 음성 인식을 지원하지 않습니다.<br>
+                    Chrome 브라우저를 사용해주세요.
+                </div>
+            `;
+        }
+
+        // Recording state
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let currentAudio = null;
+        let recordingTimer = null;
+        let recordingSeconds = 0;
+
+        // Start recording
+        async function startRecording(sentenceId, button, originalText) {
+            try {
+                // Get microphone access
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                
+                // Setup media recorder
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+                recordingSeconds = 0;
+
+                mediaRecorder.ondataavailable = (event) => {
+                    audioChunks.push(event.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                    currentAudio = new Audio(URL.createObjectURL(audioBlob));
+                    
+                    // Enable play button
+                    const playBtn = document.getElementById(`play-${sentenceId}`);
+                    playBtn.disabled = false;
+                    
+                    // Stop all tracks
+                    stream.getTracks().forEach(track => track.stop());
+                };
+
+                // Start recording
+                mediaRecorder.start();
+                button.classList.add('recording');
+                button.innerHTML = '⏹️ 녹음 중지 <span class="timer" id="timer-' + sentenceId + '">0s</span>';
+                
+                // Start timer
+                recordingTimer = setInterval(() => {
+                    recordingSeconds++;
+                    const timerEl = document.getElementById(`timer-${sentenceId}`);
+                    if (timerEl) {
+                        timerEl.textContent = recordingSeconds + 's';
+                    }
+                }, 1000);
+
+                // Start speech recognition
+                recognizeSpeech(sentenceId, originalText);
+
+            } catch (error) {
+                console.error('Microphone error:', error);
+                alert('마이크 접근 권한이 필요합니다. 브라우저 설정에서 마이크를 허용해주세요.');
+            }
+        }
+
+        // Stop recording
+        function stopRecording(sentenceId, button) {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+                button.classList.remove('recording');
+                button.innerHTML = '🎤 녹음 시작';
+                
+                if (recordingTimer) {
+                    clearInterval(recordingTimer);
+                    recordingTimer = null;
+                }
+            }
+        }
+
+        // Toggle recording
+        function toggleRecording(sentenceId, button, originalText) {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                stopRecording(sentenceId, button);
+            } else {
+                startRecording(sentenceId, button, originalText);
+            }
+        }
+
+        // Play recorded audio
+        function playRecording(sentenceId) {
+            if (currentAudio) {
+                currentAudio.play();
+            }
+        }
+
+        // Speech recognition
+        function recognizeSpeech(sentenceId, originalText) {
+            if (!SpeechRecognition) return;
+
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'en-US';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            recognition.onresult = (event) => {
+                const recognizedText = event.results[0][0].transcript;
+                const confidence = event.results[0][0].confidence;
+                
+                displayResult(sentenceId, originalText, recognizedText, confidence);
+            };
+
+            recognition.onerror = (event) => {
+                console.error('Recognition error:', event.error);
+                const resultBox = document.getElementById(`result-${sentenceId}`);
+                resultBox.innerHTML = `
+                    <div class="error">
+                        ⚠️ 음성 인식 오류: ${event.error}<br>
+                        다시 시도해주세요.
+                    </div>
+                `;
+            };
+
+            recognition.start();
+        }
+
+        // Display recognition result
+        function displayResult(sentenceId, original, recognized, confidence) {
+            const resultBox = document.getElementById(`result-${sentenceId}`);
+            
+            // Simple accuracy calculation
+            const originalWords = original.toLowerCase().replace(/[.,!?]/g, '').split(' ');
+            const recognizedWords = recognized.toLowerCase().replace(/[.,!?]/g, '').split(' ');
+            
+            let matchCount = 0;
+            originalWords.forEach(word => {
+                if (recognizedWords.includes(word)) {
+                    matchCount++;
+                }
+            });
+            
+            const accuracy = Math.round((matchCount / originalWords.length) * 100);
+            
+            resultBox.innerHTML = `
+                <div class="result-box">
+                    <div class="result-title">📊 인식 결과 (정확도: ${accuracy}%, 신뢰도: ${Math.round(confidence * 100)}%)</div>
+                    <div class="comparison">
+                        <div class="comparison-item original">
+                            <strong>원문:</strong> ${original}
+                        </div>
+                        <div class="comparison-item recognized">
+                            <strong>인식:</strong> ${recognized}
+                        </div>
+                    </div>
+                    ${accuracy < 100 ? `
+                        <div style="margin-top: 10px; padding: 10px; background: #fef3c7; border-radius: 6px;">
+                            💡 <strong>Tip:</strong> 발음이 부정확하거나 누락된 단어가 있을 수 있습니다.
+                        </div>
+                    ` : `
+                        <div style="margin-top: 10px; padding: 10px; background: #d1fae5; border-radius: 6px;">
+                            ✅ <strong>완벽합니다!</strong> 모든 단어가 정확하게 인식되었습니다.
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        // Render Phase 2: Recording Test
+        const recordTestContainer = document.getElementById('recordTestSentences');
+        if (SpeechRecognition) {
+            testSentences.forEach((sentence, index) => {
+                const sentenceId = `sentence-${index}`;
+                const card = document.createElement('div');
+                card.className = 'sentence-card';
+                card.innerHTML = `
+                    <div class="sentence-number">문장 ${sentence.number} - 난이도: ${sentence.difficulty}</div>
+                    <div class="sentence-text">${sentence.text}</div>
+                    <div class="sentence-translation">${sentence.translation}</div>
+                    <div class="button-group">
+                        <button class="btn btn-speak" onclick="speak('${sentence.text.replace(/'/g, "\\'")}', this)">
+                            🔊 먼저 듣기
+                        </button>
+                        <button class="btn btn-record" onclick="toggleRecording('${sentenceId}', this, '${sentence.text.replace(/'/g, "\\'")}')">
+                            🎤 녹음 시작
+                        </button>
+                        <button id="play-${sentenceId}" class="btn btn-play" onclick="playRecording('${sentenceId}')" disabled>
+                            ▶️ 내 녹음 재생
+                        </button>
+                    </div>
+                    <div id="result-${sentenceId}"></div>
+                `;
+                recordTestContainer.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
